@@ -1585,21 +1585,6 @@
         });
       }
 
-      function loadClientData() {
-        return Promise.all([
-          sb.from("clients").select("*"),
-          sb.from("projects").select("*").order("created_at", { ascending: true })
-        ]).then(function (rs) {
-          var rows = unwrap(rs[0]) || [];
-          S.myClient = rows.length ? rows[0] : null;
-          S.projects = unwrap(rs[1]) || [];
-          var stillThere = false;
-          S.projects.forEach(function (p) { if (p.id === S.selProjectId) stillThere = true; });
-          if (!stillThere) S.selProjectId = S.projects.length ? S.projects[0].id : null;
-          return loadDetail(S.selProjectId);
-        });
-      }
-
       function showLoadError(e) {
         $("loadError").innerHTML =
           '<div class="notice"><strong>Could not load data</strong>' +
