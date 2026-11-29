@@ -1435,6 +1435,7 @@
             .then(function (r) {
               done();
               if (r.error) { setAuthMsg(errText(r.error), "err"); return; }
+              $("authPass").value = "";
               if (!r.data.session) {
                 setAuthMode("signin");
                 setAuthMsg("Account created. If email confirmation is on, confirm your email first, then sign in.", "ok");
@@ -1446,6 +1447,7 @@
             .then(function (r) {
               done();
               if (r.error) setAuthMsg(errText(r.error), "err");
+              else $("authPass").value = "";
             })
             .catch(function (e) { done(); setAuthMsg(errText(e), "err"); });
         }
