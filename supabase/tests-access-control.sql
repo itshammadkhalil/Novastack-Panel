@@ -96,7 +96,13 @@ end $$;
 do $$
 declare changed int;
 begin
-  update public.profiles set role = 'founder' where email = 'client-a-test@novastack.test';
+  -- Target the real founder row: it is the one profile row guaranteed to
+  -- exist (the file aborts earlier if there is no founder profile).
+  -- Setting role='founder' on it still counts as a changed row if the
+  -- UPDATE is permitted, so this only passes when anon truly cannot
+  -- update profiles at all. (The old target, client A's email, matched
+  -- no profiles row, so the test passed even with a broken policy.)
+  update public.profiles set role = 'founder' where role = 'founder';
   get diagnostics changed = row_count;
   if changed = 0 then
     insert into test_results values ('anon cannot promote anyone to founder', true, '0 rows changed');
@@ -190,7 +196,12 @@ begin
     insert into test_results values ('client cannot spoof founder in a message', true, 'denied: ' || left(sqlerrm, 80));
   end;
 
-  update public.profiles set role = 'founder' where id = '22222222-2222-2222-2222-222222222222';
+  -- Same check as the anon promotion test, against the real founder row:
+  -- client A has no profiles row of their own, so the old target (their
+  -- fixture id) matched nothing and the test passed even with a broken
+  -- policy. Setting role='founder' on the founder row counts as a
+  -- changed row if the UPDATE is permitted.
+  update public.profiles set role = 'founder' where role = 'founder';
   get diagnostics changed = row_count;
   insert into test_results values ('client cannot promote self to founder', changed = 0, changed || ' rows changed');
 end $$;
