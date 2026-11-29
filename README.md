@@ -44,7 +44,7 @@ When there is no data yet, every section shows an honest empty state. There is n
 - `index.html` — the whole dashboard app
 - `.htaccess` — security headers for Apache hosts such as Hostinger
 - `supabase/schema.sql` — database tables, security policies and the signup trigger
-- `supabase/tests-access-control.sql` — 42 regression checks for access control and constraints
+- `supabase/tests-access-control.sql` — 45 regression checks for access control and constraints
 - `supabase/migration-*.sql` — migrations applied after the initial schema, in date order
 - `.gitignore` — blocks env files, keys and secrets from ever being committed
 - `README.md` — this file
@@ -59,7 +59,13 @@ Create a free project at supabase.com. Note the Project URL and the publishable 
 
 In the Supabase dashboard, open SQL Editor, create a new query, paste the contents of `supabase/schema.sql` and run it. This creates the tables `profiles`, `clients`, `projects`, `milestones`, `updates`, `payments`, `deliverables` and `messages`, enables Row Level Security on all of them, and adds a trigger that creates a profile row when a user signs up.
 
-After the schema, run any migration files in `supabase/` in date order, then run `supabase/tests-access-control.sql`. The test run rolls itself back and should end with ALL ACCESS-CONTROL TESTS PASSED (42 tests).
+After the schema, run any migration files in `supabase/` in date order, then run `supabase/tests-access-control.sql`. The test run rolls itself back and should end with ALL ACCESS-CONTROL TESTS PASSED (45 tests).
+
+For instant (live) message delivery, also run this once in SQL Editor — it adds the messages table to the realtime publication. Without it, new messages still arrive via the 20-second poll fallback, but not instantly:
+
+```sql
+alter publication supabase_realtime add table public.messages;
+```
 
 ### 3. Connect the app
 
@@ -107,7 +113,7 @@ Three security audit rounds were run on this app in November 2026, and their fix
 
 ### Regression tests
 
-- `supabase/tests-access-control.sql` runs 42 checks in one transaction that rolls back: anonymous denials, client A versus client B isolation, founder access, and boundary values (negative amounts rejected, zero allowed, progress above 100 rejected). Run it after any schema or migration change and expect all 42 to pass.
+- `supabase/tests-access-control.sql` runs 45 checks in one transaction that rolls back: anonymous denials, client A versus client B isolation, founder access, and boundary values (negative amounts rejected, zero allowed, progress above 100 rejected). Run it after any schema or migration change and expect all 45 to pass.
 - The in-app **Access control tests** panel (founder only) runs 12 live probes after each deploy and should show 12 of 12 passed.
 
 ### Production checklist
