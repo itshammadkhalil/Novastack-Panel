@@ -1300,8 +1300,7 @@
         if (/same password|new password should be different/i.test(m)) return "Your new password must be different from your old password.";
         /* Anything unmapped falls back to a generic message: raw backend
            errors can carry schema and policy detail that should not be
-           shown in the UI. The original stays in the console for debugging. */
-        if (window.console && console.warn) console.warn("Dashboard error:", m);
+           shown in the UI or logged to the browser console. */
         return "Something went wrong. Please try again.";
       }
       function unwrap(res) {
