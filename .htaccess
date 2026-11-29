@@ -10,4 +10,8 @@
   Header set Referrer-Policy "strict-origin-when-cross-origin"
   # Block powerful browser features this page never uses.
   Header set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+  # Force HTTPS for one year (the dashboard is HTTPS-only; Supabase
+  # Auth needs it). Added in audit round 4: HSTS was the one header
+  # missing from the live responses.
+  Header set Strict-Transport-Security "max-age=31536000; includeSubDomains"
 </IfModule>
